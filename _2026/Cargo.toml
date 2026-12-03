@@ -10,3 +10,11 @@ authors = ["Brian Obot <brianobot9@gmail.com>"]
 [[bin]]
 name = "day_1"
 path = "day_1.rs"
+
+[[bin]]
+name = "day_2"
+path = "day_2.rs"
+
+[[bin]]
+name = "day_3"
+path = "day_3.rs"
