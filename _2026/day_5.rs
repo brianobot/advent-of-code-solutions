@@ -76,16 +76,20 @@ fn generate_permutations(btns: Vec<&str>, use_len: bool) -> Vec<Vec<&str>> {
 
 fn main() {
     let path = "_2026/data/day_5_input.txt";
-    #[allow(unused_variables)]
     let buttons = fs::read_to_string(path)
         .expect("failed to read input data")
         .trim()
         .to_string();
 
-    let buttons = buttons.split(" ").collect();
+    let buttons = buttons.split(" ").collect::<Vec<&str>>();
 
-    let btn_pem = generate_permutations(buttons, false);
-
+    // part 1
+    let btn_pem = generate_permutations(buttons.clone(), false);
     let numbers = process_buttons(btn_pem);
     println!("Sum: {}", numbers.iter().sum::<usize>());
+
+    // part 2
+    let btn_pem = generate_permutations(buttons, true);
+    let numbers = process_buttons(btn_pem);
+    println!("Total Sum: {}", numbers.iter().sum::<usize>());
 }
