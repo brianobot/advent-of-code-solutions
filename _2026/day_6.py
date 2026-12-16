@@ -2,7 +2,7 @@
 Unlike most other solution modules in this repo, this one is particularly noisy with helper functions and test functions.
 This repo while serving primarily as the solution to Day 6 2026 doubled as a reference for my studying and learning some cool graph stuffs.
 """
-from collections import defaultdict
+from collections import defaultdict, deque
 from itertools import chain
 
 from icecream import ic
@@ -26,6 +26,42 @@ def parse_input(connections: list[str]):
             graph[n].add(node)  # type: ignore
 
     return dict(graph)
+
+
+def get_middle_node(graph: dict[int, set[int]]) -> int:
+    while len(graph) > 1:
+        boundary = [k for k, v in graph.items() if len(v) in (2, 3)]
+        if not boundary:
+            raise ValueError("Not a square graph")
+
+        for k in boundary:
+            for n in graph:
+                graph[n].discard(k)
+
+        for k in boundary:
+            del graph[k]
+
+    if len(graph) == 1:
+        (center,) = graph
+        ic(center)
+        return center
+    else:
+        print("No middle: the grid has an even side length")
+        return -1
+
+
+def bfs(start: int, graph: dict[int, set[int]]) -> dict[int, int]:
+    dist = {start: 0}
+    stack = deque([start])
+
+    while stack:
+        node = stack.popleft()
+        for n in graph[node]:
+            if n not in dist:
+                dist[n] = dist[node] + 1
+                stack.append(n)
+
+    return dist
 
 
 def is_symmetrical(x: int, y: int, graph: dict[int, set[int]]) -> bool:
@@ -81,23 +117,13 @@ if __name__ == "__main__":
     if total_degree / 2 != len(get_unique_edges(graph)):
         raise ValueError("Total degree disgrees with the length of wires")
 
-    input("Press enter to show Histogram: ")
-    build_degree_histogram(graph)
+    # input("Press enter to show Histogram: ")
+    # build_degree_histogram(graph)
+    #
+    # dist_from_middle = bfs(6, graph)
+    # dist_from_corner = bfs(7, graph)
 
-    while len(graph) > 1:
-        boundary = [k for k, v in graph.items() if len(v) in (2, 3)]
-        if not boundary:
-            raise ValueError("Not a square graph")
+    # ic(max(dist_from_middle.values()))
+    # ic(dist_from_corner)
 
-        for k in boundary:
-            for n in graph:
-                graph[n].discard(k)
-
-        for k in boundary:
-            del graph[k]
-
-    if len(graph) == 1:
-        (center,) = graph
-        ic(center)
-    else:
-        print("No middle: the grid has an even side length")
+    get_middle_node(graph)
