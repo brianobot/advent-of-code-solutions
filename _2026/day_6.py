@@ -2,6 +2,7 @@
 Unlike most other solution modules in this repo, this one is particularly noisy with helper functions and test functions.
 This repo while serving primarily as the solution to Day 6 2026 doubled as a reference for my studying and learning some cool graph stuffs.
 """
+import math
 from collections import defaultdict, deque
 from itertools import chain
 
@@ -64,6 +65,25 @@ def bfs(start: int, graph: dict[int, set[int]]) -> dict[int, int]:
     return dist
 
 
+def coords(graph: dict[int, set[int]]) -> dict[int, tuple[int, int]]:
+    n = math.isqrt(len(graph))
+    A = next(k for k in graph if len(graph[k]) == 2)
+    dist_A = bfs(A, graph)
+
+    B = next(k for k in dist_A if dist_A[k] == (n - 1) and len(graph[k]) == 2)
+    dist_B = bfs(B, graph)
+
+    pos = {}
+    for node in graph:
+        dA, dB = dist_A[node], dist_B[node]
+        y2 = dA + dB - (n - 1)
+        x2 = dA - dB + (n - 1)
+        if y2 % 2 or x2 % 2:
+            raise ValueError(f"light {node} doesn't sit on a grid point")
+        pos[node] = (x2 // 2, y2 // 2)
+    return pos
+
+
 def is_symmetrical(x: int, y: int, graph: dict[int, set[int]]) -> bool:
     return x in graph[y] and y in graph[x]
 
@@ -116,14 +136,5 @@ if __name__ == "__main__":
     total_degree = sum(len(v) for v in graph.values())
     if total_degree / 2 != len(get_unique_edges(graph)):
         raise ValueError("Total degree disgrees with the length of wires")
-
-    # input("Press enter to show Histogram: ")
-    # build_degree_histogram(graph)
-    #
-    # dist_from_middle = bfs(6, graph)
-    # dist_from_corner = bfs(7, graph)
-
-    # ic(max(dist_from_middle.values()))
-    # ic(dist_from_corner)
 
     get_middle_node(graph)
