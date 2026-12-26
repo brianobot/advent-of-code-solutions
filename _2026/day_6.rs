@@ -1,7 +1,10 @@
+#![allow(dead_code, unused_variables, unused_imports)]
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{HashMap, HashSet, VecDeque},
     fs, panic,
 };
+
+use itertools::Itertools;
 
 fn parse_graph(connections: Vec<&str>) -> HashMap<u32, HashSet<u32>> {
     let mut graph = HashMap::<u32, HashSet<u32>>::new();
@@ -56,6 +59,36 @@ fn get_middle_node(mut graph: HashMap<u32, HashSet<u32>>) -> u32 {
         0u32
     }
 }
+
+#[allow(dead_code)]
+fn bfs(start: u32, graph: HashMap<u32, HashSet<u32>>) -> HashMap<u32, u32> {
+    let mut dist = HashMap::from([(start, 0)]);
+    let mut stack = VecDeque::from([start]);
+
+    while let Some(node) = stack.pop_front() {
+        for n in &graph[&node] {
+            if !dist.contains_key(n) {
+                dist.insert(*n, dist[&node] + 1);
+                stack.push_back(*n);
+            }
+        }
+    }
+
+    dist
+}
+
+// #[allow(dead_code)]
+// fn coords(graph: HashMap<u32, HashSet<u32>>) -> HashMap<u32, (u32, u32)> {
+//     let n = graph.len().isqrt();
+//     if n == 1 {
+//         if let Some(only) = graph.keys().next() {
+//             return HashMap::from([(only.clone(), (0,0))])
+//         }
+//     }
+
+//     // let Some(A) = graph.iter().filter(|(k, v)| v.len() == 2).map(|(k, v)| k) else { return None };
+
+// }
 
 fn main() {
     let path = "_2026/data/day_6_input.txt";
