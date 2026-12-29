@@ -63,7 +63,6 @@ def lexer(instructions: list[str]) -> list[list[Token]]:
                         tokens.append(Token(TokenType.IDENTIFIER, line, n))
                     case unknown:
                         raise ValueError(f"unrecognise tokens: {unknown}")
-                continue
 
         out.append(tokens)
     return out
@@ -323,7 +322,8 @@ if __name__ == "__main__":
     ic(instructions)
     tokens = lexer(instructions)
     statements = Parser.parse_program(tokens)
-    interpreter = Interpreter(statements)
+    ic(statements)
 
+    interpreter = Interpreter(statements)
     program_state = interpreter.execute()
     ic(program_state["SHOVEL"])
